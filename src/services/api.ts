@@ -1,4 +1,7 @@
+import { handleLocalApi } from "./localFallback";
+
 const API_BASE_URL = "/api";
+let useStandaloneLocal = typeof window !== "undefined" && window.location.hostname.endsWith("vercel.app");
 
 // Clear legacy stored tokens on load
 if (typeof window !== "undefined" && window.localStorage) {
@@ -33,6 +36,10 @@ function notifySessionExpired() {
 }
 
 async function apiRequest(endpoint: string, options: RequestInit = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  if (useStandaloneLocal) {
+    return handleLocalApi(endpoint, method, options.body);
+  }
   const csrfToken = getCsrfTokenFromCookie();
 
   const headers: Record<string, string> = {
@@ -40,7 +47,6 @@ async function apiRequest(endpoint: string, options: RequestInit = {}) {
     ...(options.headers as Record<string, string> ?? {}),
   };
 
-  const method = (options.method || "GET").toUpperCase();
   if (["POST", "PUT", "DELETE", "PATCH"].includes(method) && csrfToken) {
     headers["X-CSRF-Token"] = csrfToken;
   }
@@ -50,6 +56,11 @@ async function apiRequest(endpoint: string, options: RequestInit = {}) {
     credentials: "include", // Essential for HttpOnly session cookies
     headers,
   });
+
+  if (response.status === 404) {
+    useStandaloneLocal = true;
+    return handleLocalApi(endpoint, method, options.body);
+  }
 
   if (response.status === 401) {
     // Session expired or invalid
