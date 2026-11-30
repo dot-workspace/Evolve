@@ -296,8 +296,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <div className="login-fullscreen-container">
       <div className="login-glass-card animate-scale-up">
         {/* Logo Circle */}
-        <div className="login-logo-circle">
-          <ShieldCheck size={28} />
+        <div className="login-logo-circle" style={{ background: '#ffffff', boxShadow: '0 8px 24px rgba(16,185,129,0.22)' }}>
+          <img src="/evolve-logo.gif" alt="Evolve" width={42} height={42} style={{ objectFit: 'contain' }} />
         </div>
 
         <h2 className="login-title-rainbow">Evolve Life & Goals</h2>
