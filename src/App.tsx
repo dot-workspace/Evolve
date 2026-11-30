@@ -753,6 +753,11 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+      <dot-ask-dobal
+        app="evolve"
+        title="Ask Dobal (Goal Coach)"
+        context={`Goals: ${goals.length} (${goals.slice(0, 6).map((g) => g.title).join(', ') || 'none'}) | Habits: ${habits.length} (${habits.slice(0, 6).map((h) => `${h.name} (streak ${h.streak})`).join(', ') || 'none'})`}
+      />
     </div>
   );
 };
